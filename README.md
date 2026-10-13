@@ -1,120 +1,188 @@
-##### This App is Live and Running At the following
-#### https://job-portal-teal.vercel.app
-adding my code
+# 🚀 NexJob — Two-Sided Career & Recruitment Intelligence Platform
 
- - don't forget to leave a star ! :)
+A state-of-the-art, dual-portal job platform inspired by the visual design and UX of **Naukri.com**. Built with a decoupled architecture featuring **React.js (SPA)** on the frontend, a dedicated **Express.js REST API** on the backend, and **Supabase (PostgreSQL, Supabase Auth with Google OAuth, and Supabase Storage)** for cloud data and resume persistence.
 
-## Authors
+---
 
-- [Abdullah Moiz](https://www.github.com/Abdullah-moiz)
+## 🌟 Executive Overview & Key Highlights
 
-## Features
+NexJob solves the common frustrations of traditional job boards:
+* **For Candidates**: Eliminates repetitive form-filling. Candidates fill their professional details once and upload their PDF resume. Our **Smart Match Engine** compares their profile against job requirements to calculate an instant **Match Score (%)** and identifies missing skills. Candidates apply with **1-Click Fast Apply** and monitor their application through a real-time status tracker.
+* **For Recruiters**: Provides a command center with **interactive analytics graphs** (applicants per role, daily trends, status breakdown), candidate pipeline management with slide-over in-browser resume inspection, and one-click status transitions (`Under Review`, `Shortlisted`, `Accepted`, `Rejected`) that trigger live notifications for candidates.
 
-- SignIn / SignUp
-- Forget Password
-- Post A Job
-- View  All Jobs
-- View Details of Any Job
-- BookMark Jobs
-- Track Your BookMark Jobs in DataTable View
-- Track Your Applied Jobs in DataTable View 
-- Track Your Posted Jobs and view Submitted Application 
-- Accept and Reject Different Application 
-- Status Updated for applied Job based on Job poster action 
-- JWT validation on each Authorized Request
+---
 
-#### ( Below Feature works only in Local Environment as Vercel Don't allow write operation in free plan so CV are unable to saved in production while you can use firebase , or aws s3 bucket to store , but works fine in local App ) 
-- View or download Applicant CV's 
+## 🏗️ Architecture & Technology Stack
 
+```
+c:\Job-Portal/
+├── frontend/                  # React.js 18 + Vite + Tailwind CSS v4
+│   ├── src/
+│   │   ├── components/       # NaukriJobView, NaukriProfile, RecruiterDashboard,
+│   │   │                     # RecruiterApplicants, RecruiterPostJob, SeekerApplications,
+│   │   │                     # OneClickApplyModal, JobDetailsModal, WelcomeOnboarding, Navbar
+│   │   ├── context/          # AuthContext (Google OAuth, Sessions, Role Management)
+│   │   ├── services/         # API Service Client
+│   │   ├── supabaseClient.js # Supabase JS SDK
+│   │   └── App.jsx           # Dual-Portal Orchestrator
+│   └── package.json
+├── backend/                   # Standalone Express.js REST API (Port 5000)
+│   ├── src/
+│   │   ├── config/           # Supabase Cloud Client
+│   │   ├── middleware/       # JWT Auth & Role Authorization Middleware
+│   │   ├── utils/            # Match Scoring Engine (% Fit & Skill Gap)
+│   │   ├── controllers/      # Jobs, Profiles, Applications, Analytics, Notifications
+│   │   ├── routes/           # REST API Endpoints (/api/*)
+│   │   └── server.js         # Server bootstrap
+│   └── package.json
+├── supabase/
+│   └── schema.sql            # PostgreSQL tables, RLS policies, triggers & storage
+└── package.json              # Root orchestrator ("npm run dev" boots both concurrently)
+```
 
+### Tech Stack Breakdown:
+* **Frontend**: **React.js 18**, **Vite**, **Tailwind CSS v4**, **Recharts** (analytics graphs), **Lucide React** (icons).
+* **Backend**: **Node.js**, **Express.js**, **Multer** (memory storage for resumes), **CORS**, **Morgan**.
+* **Database & Auth**: **Supabase** (PostgreSQL tables: `profiles`, `jobs`, `applications`, `bookmarks`, `notifications`).
+* **Authentication**: **Supabase Auth** with **Google OAuth 2.0** and Email/Password.
+* **File Storage**: **Supabase Storage** (`resumes` bucket) for PDF CV uploads with public & secure access.
 
-## Tech
-- Nextjs
-- tailwind css
-- Redux toolkit
-- joi validation
-- mongoDB
-- SWR hooks for fetching API 
+---
 
-## Environment Variables
+## 🎯 Core Features & User Journeys
 
-To run this project, you will need to add the following environment variables to your .env file
+### 1. Dual-Portal System with 1-Click Role Switching
+* Toggle between **Candidate Mode** and **Recruiter Mode** using the role switcher in the top navigation bar.
+* Role state persists across reloads via `localStorage` and Supabase profile synchronizations.
 
-`DB_URI` = Your mongoDB URL
+---
 
-`JWT_SECREAT` = Your custom JWT_SECREAT key
+### 2. Job Seeker Portal (*Naukri.com Style*)
 
-`NEXT_PUBLIC_API_BASE_URL` =  Base URL for localhost  => http://localhost:3000
+#### A. Initial Onboarding Wizard
+* Tells candidates what the platform does.
+* Prompts them to select preferred career domains (e.g., *Frontend Developer, Backend Engineer, Full Stack, AI/ML, DevOps, UI/UX*) and primary skills.
 
+#### B. Unified Profile & Resume Manager (*Fill Once, Apply Everywhere*)
+* **Completeness Meter**: Dynamic progress bar (e.g. `95% Complete`).
+* **Resume Manager**: Upload PDF resumes directly to **Supabase Storage**. View in-browser preview or download at any time.
+* **Skills Cloud**: Add and remove technical skills with a single click.
+* **Stored Details**: Professional headline, total experience in years, current employer, expected compensation, preferred location, and bio.
 
-## Installation
+#### C. Smart Job Match Engine
+* Compares candidate skills, experience, and target roles against job specifications using a weighted algorithm:
+  $$\text{Match Score} = (\text{Skills Overlap} \times 0.60) + (\text{Role Match} \times 0.25) + (\text{Experience Fit} \times 0.15)$$
+* Displays visual badges: 🔥 **95% Match (Strong Fit)**, **72% Match**, etc.
+* **Skill Gap Indicator**: Highlights matching skills in green and missing skills in amber (e.g., *"Skill gap: add Docker, AWS to boost match"*).
 
-Install my-project with npm
+#### D. 1-Click Fast Apply
+* Candidates click **"1-Click Apply"** on any job card.
+* A confirmation modal displays their attached resume and profile summary.
+* Submits instantly with zero repetitive form-filling.
+
+#### E. Live Application Progress Tracker
+* Real-time visual pipeline: `Applied 📨` ➔ `Under Review 🔍` ➔ `Shortlisted 🎉` ➔ `Accepted 🚀 / Rejected ✕`.
+* Displays recruiter feedback notes and timestamps.
+* Notification bell updates dynamically with in-app alerts whenever a recruiter changes the status.
+
+---
+
+### 3. Recruiter Portal
+
+#### A. Interactive Analytics Dashboard (Recharts)
+* **KPI Metrics**: Active Roles, Total Applicants, Under Review, Shortlisted, Hired.
+* **Bar Chart**: Total number of applicants per individual job role.
+* **Area Chart**: Daily candidate application volume timeline.
+* **Donut Chart**: Pipeline distribution (Under Review vs Shortlisted vs Rejected).
+
+#### B. Job Posting Studio
+* Create openings with title, company, required skill tags, salary min/max, job type (Full Time, Remote, Contract, Internship), vacancies, location, deadline, and detailed description.
+
+#### C. Candidate Pipeline & Resume Inspector
+* Filter applicants by job opening.
+* Review candidate profile details: name, contact info, headline, experience, and skills.
+* **Inspect Resume**: Instant slide-over PDF preview.
+* **Match Score Badge**: Identifies the highest-fitting candidates.
+* **One-Click Decision Actions**:
+  * 🔍 **Mark Under Review** *(dispatches notification to candidate)*
+  * ⭐ **Shortlist**
+  * 🚀 **Accept / Offer**
+  * ✕ **Reject**
+
+---
+
+## 🎨 Naukri.com Layout Replication
+
+The interface replicates the layout from the official Naukri Campus platform:
+1. **Header (Navbar)**:
+   * Blue `naukri campus` brand icon and typography.
+   * Links: `Opportunities`, `My Profile`, `Applications`.
+   * Centered rounded search pill with circular blue search icon button.
+   * Notification bell with count badge (`9`).
+   * Circular user avatar with indicator badge (`2`).
+2. **Left Main Column**:
+   * Header Card: Title (`SDE -2`), company name, star rating (`★ 3.6`), reviews link, experience (`0 - 5 years`), salary (`PA / Not Disclosed`), location, `Save` button, solid blue `Apply` pill button, and `✔ Follow Company` checkbox.
+   * Highlights Box: Key responsibilities, job category, and criteria checkmarks (`✔ Early Applicant`, `✔ Keyskills`, `✔ Location`, `✔ Work Experience`).
+   * Description: Full role description, responsibilities, and required skill chips.
+3. **Right Sidebar**:
+   * `Jobs you might be interested in` list with company logos and quick metadata. Click any card to load the job in the main view.
+   * `Reviews` card with star rating, Likes, Dislikes, and review links.
+   * `Follow Company` warm gold card with `+ Follow` button and follower count.
+
+---
+
+## ⚡ Getting Started & Quickstart
+
+### Prerequisites
+* **Node.js**: v18+ (Tested on v24.15.0)
+* **npm**: v9+ (Tested on v11.12.1)
+
+### 1. Installation
+In the project root directory (`c:\Job-Portal`):
+```bash
+npm install
+```
+
+### 2. Environment Variables Setup
+Both `.env` files are pre-configured with your Supabase credentials:
+
+* **Backend** ([`backend/.env`](file:///c:/Job-Portal/backend/.env)):
+  ```env
+  PORT=5000
+  SUPABASE_URL=https://vtqteubfpwmqtrdmvvix.supabase.co
+  SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI...
+  SUPABASE_SERVICE_ROLE_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI...
+  CLIENT_URL=http://localhost:5173
+  ```
+
+* **Frontend** ([`frontend/.env`](file:///c:/Job-Portal/frontend/.env)):
+  ```env
+  VITE_API_URL=http://localhost:5000/api
+  VITE_SUPABASE_URL=https://vtqteubfpwmqtrdmvvix.supabase.co
+  VITE_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI...
+  ```
+
+### 3. Database Schema Setup
+Run the SQL migration in your Supabase SQL Editor:
+1. Open your [Supabase Dashboard](https://supabase.com/dashboard).
+2. Go to the **SQL Editor** (`>_`).
+3. Copy the contents of [`supabase/schema.sql`](file:///c:/Job-Portal/supabase/schema.sql) and click **Run**.
+
+### 4. Running the Project
+Start both the Express backend and React frontend concurrently:
 
 ```bash
-  npm install
-  npm run dev (for development server)
-  npm run build (for Production)
-  npm run preview (To View Production Server )
+npm run dev
 ```
-    
-    
 
+* **Frontend App**: `http://localhost:5173`
+* **Backend API**: `http://localhost:5000/api`
+* **API Health Check**: `http://localhost:5000/api/health`
 
-## 🛠 Tools
+---
 
-Next JS , 
-Tailwind css ,
-Redux toolkit (for state management),
-MongoDB, 
-
-
-
-## Screen shots
-
-#### Loading Screen
-![image](https://user-images.githubusercontent.com/90745903/235368351-699df61b-15bb-429d-9387-c724cc4c0d75.png)
-
-#### Home Page 
-![image](https://user-images.githubusercontent.com/90745903/235368363-0fd4d1d4-e7ef-4202-b764-fc16f5185723.png)
-
-
-#### search Job based on tags
-![image](https://user-images.githubusercontent.com/90745903/235368398-2b9f560c-faf9-43e8-9404-39da691bfb40.png)
-
-
-
-
-#### login Page
-![image](https://user-images.githubusercontent.com/90745903/223760826-3b23f677-f6f1-4740-9859-a7de7795cd09.png)
-
-
-#### Register Page
-![image](https://user-images.githubusercontent.com/90745903/223760920-30248b2d-d221-4f3b-b5e2-23c685bdde37.png)
-
-#### Forget Password 
-![image](https://user-images.githubusercontent.com/90745903/224545005-68654792-96c0-4e75-9e01-526c1eda5228.png)
-
-#### Dashboard to trace Your Favorite Jobs and Jobs on which you have Applied 
-![image](https://user-images.githubusercontent.com/90745903/235368489-f55ae625-bb7d-4b69-a233-e3b58c48bff4.png)
-![image](https://user-images.githubusercontent.com/90745903/235368497-e21d8ef2-2331-43cd-b2c8-d9b8d68fab2b.png)
-
-
-#### Post Job
-![image](https://user-images.githubusercontent.com/90745903/224545025-c678ce5e-94fb-4e64-aa8c-db9be558fa0d.png)
-
-#### Your Posted Job
-![image](https://user-images.githubusercontent.com/90745903/235368529-c23fb70f-0840-4795-bfce-062df0e2ef28.png)
-
-#### managing Applicant on your Job
-![image](https://user-images.githubusercontent.com/90745903/235368556-f8522766-7409-4031-a04f-b3fa0afa4e9f.png)
-
-
-#### View Job 
-![image](https://user-images.githubusercontent.com/90745903/224545051-9072fb38-411c-43f4-8a01-78af4c0a68ff.png)
-
-
-
-
-
-
+## 🔒 Security & Best Practices
+* **No Plaintext Passwords**: Managed securely via Supabase Auth with bcrypt hashing and JWT tokens.
+* **Row Level Security (RLS)**: Enforced in PostgreSQL so candidates can only view their own applications, while recruiters can only manage applications for their posted jobs.
+* **Persistent Sessions**: Uses `supabase.auth.onAuthStateChange` to prevent session loss on page refreshes.
+* **Cloud File Storage**: Resumes are uploaded to Supabase Storage buckets, avoiding ephemeral local disk writes.

@@ -1,32 +1,40 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
-
 # dependencies
-/node_modules
+node_modules/
+**/node_modules/
 /.pnp
 .pnp.js
 
 # testing
 /coverage
+test_resume.pdf
 
-# next.js
+# next.js & vite build outputs
 /.next/
 /out/
-
-# production
 /build
+dist/
+dist-ssr/
 
 # misc
 .DS_Store
 *.pem
+*.local
 
 # debug
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
+*.log
 
-# local env files
-.env*.local
+# local env files (do NOT commit real credentials)
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
 
 # vercel
 .vercel
+

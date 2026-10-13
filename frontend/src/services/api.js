@@ -144,6 +144,16 @@ export const api = {
     return res.json();
   },
 
+  async bulkUpdateApplicationStatus(applicationIds, status, notes = '') {
+    const headers = await getHeaders();
+    const res = await fetch(`${API_BASE}/applications/bulk/status`, {
+      method: 'PATCH',
+      headers,
+      body: JSON.stringify({ application_ids: applicationIds, status, recruiter_notes: notes }),
+    });
+    return res.json();
+  },
+
   async getApplicationResumeSignedUrl(id) {
     const headers = await getHeaders();
     const res = await fetch(`${API_BASE}/applications/${id}/resume`, { headers });

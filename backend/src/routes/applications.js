@@ -4,6 +4,7 @@ import {
   getCandidateApplications,
   getJobApplicantsForRecruiter,
   updateApplicationStatus,
+  bulkUpdateApplicationStatus,
   getApplicationResumeSignedUrl,
 } from '../controllers/applicationController.js';
 import { requireAuth, requireRole } from '../middleware/auth.js';
@@ -18,6 +19,10 @@ router.get('/my-applications', requireAuth, requireRole(['candidate', 'seeker'])
 
 // Recruiter: get all candidates for a specific job
 router.get('/job/:jobId', requireAuth, requireRole('recruiter'), getJobApplicantsForRecruiter);
+
+// Recruiter: bulk update candidate status (supports Top 50, Top 100, custom selection)
+router.patch('/bulk/status', requireAuth, requireRole('recruiter'), bulkUpdateApplicationStatus);
+router.post('/bulk/status', requireAuth, requireRole('recruiter'), bulkUpdateApplicationStatus);
 
 // Recruiter: update candidate status (triggers audit log & candidate notification)
 router.patch('/:id/status', requireAuth, requireRole('recruiter'), updateApplicationStatus);

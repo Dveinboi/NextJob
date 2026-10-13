@@ -109,6 +109,18 @@ c:\Job-Portal/
   * 🚀 **Accept / Offer**
   * ✕ **Reject**
 
+#### D. Candidate Comparison Studio & Bulk Shortlisting Engine
+* **Side-by-Side Comparison Arena**: Compare up to **3 applicants** simultaneously.
+  * **Skills Matrix Comparison**: Direct side-by-side alignment of candidate skills against required skills, highlighting matched competencies (in green) and skill gaps (in amber/rose).
+  * **Experience & Seniority Fit**: Compares total years of experience, current roles, and requirement thresholds.
+  * **Compensation & Logistics**: Compares expected salary against job budget, notice periods, and preferred work mode.
+  * **Match Score Breakdown**: Visual bar showing skills (60%), role (25%), and experience (15%) weights.
+  * **Top Fit Award**: Real-time 🏆 trophy badge on the highest scoring candidate.
+* **Top Candidate Ranking Leaderboard**:
+  * Automatically ranks all incoming applicants by AI Match Score from highest to lowest.
+  * **Preset Selectors**: One-click select **Top 10**, **Top 50**, **Top 100**, or **All**.
+  * **Bulk Shortlisting & Status Actions**: One-click bulk shortlist button (`Top 10`, `Top 50`, `Top 100`) or custom multi-selection to update status, insert audit history, and notify all candidates at once.
+
 ---
 
 ## 🎨 Naukri.com Layout Replication

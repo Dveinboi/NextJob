@@ -412,3 +412,104 @@ export const getApplicationResumeSignedUrl = async (req, res) => {
     });
   }
 };
+
+export const bulkUpdateApplicationStatus = async (req, res) => {
+  try {
+    const recruiter_id = req.user.id;
+    const { application_ids, status, recruiter_notes } = req.body;
+
+    if (!Array.isArray(application_ids) || application_ids.length === 0) {
+      return res.status(400).json({ success: false, message: 'application_ids must be a non-empty array.' });
+    }
+
+    const validStatuses = ['applied', 'under_review', 'shortlisted', 'accepted', 'hired', 'rejected'];
+    if (!validStatuses.includes(status)) {
+      return res.status(400).json({ success: false, message: 'Invalid status transition value.' });
+    }
+
+    // Verify all applications belong to jobs owned by this recruiter
+    const { data: applications, error: fetchError } = await supabase
+      .from('applications')
+      .select(`
+        id,
+        candidate_id,
+        job_id,
+        status,
+        jobs (id, title, company, recruiter_id)
+      `)
+      .in('id', application_ids);
+
+    if (fetchError) throw fetchError;
+
+    // Filter only those owned by recruiter
+    const authorizedApps = (applications || []).filter(
+      (app) => app.jobs && app.jobs.recruiter_id === recruiter_id
+    );
+
+    if (authorizedApps.length === 0) {
+      return res.status(403).json({
+        success: false,
+        message: 'No authorized applications found to update.',
+      });
+    }
+
+    const authorizedIds = authorizedApps.map((a) => a.id);
+    const now = new Date().toISOString();
+
+    // 1. Bulk update applications status
+    const { data: updated, error: updateError } = await supabase
+      .from('applications')
+      .update({
+        status,
+        recruiter_notes: recruiter_notes || `Bulk updated to ${status}`,
+        updated_at: now,
+      })
+      .in('id', authorizedIds)
+      .select();
+
+    if (updateError) throw updateError;
+
+    // 2. Audit history entries in bulk
+    const historyRows = authorizedApps.map((app) => ({
+      application_id: app.id,
+      old_status: app.status,
+      new_status: status,
+      changed_by: recruiter_id,
+      feedback: recruiter_notes || `Bulk status update to ${status}`,
+      created_at: now,
+    }));
+    await supabase.from('application_status_history').insert(historyRows).catch(() => {});
+
+    // 3. Dispatch notifications in bulk
+    const isHired = status === 'hired';
+    const notifTitle = isHired
+      ? '🎉 Congratulations: You are HIRED!'
+      : `Application Status: ${status.replace('_', ' ').toUpperCase()}`;
+
+    const notifRows = authorizedApps.map((app) => ({
+      user_id: app.candidate_id,
+      title: notifTitle,
+      message: `Your application for "${app.jobs?.title || 'the role'}" at ${app.jobs?.company || 'the company'} was updated to "${status.replace('_', ' ')}"${recruiter_notes ? `: ${recruiter_notes}` : '.'}`,
+      type: 'application_status',
+      application_id: app.id,
+      job_id: app.job_id,
+      created_at: now,
+    }));
+    await supabase.from('notifications').insert(notifRows).catch(() => {});
+
+    return res.status(200).json({
+      success: true,
+      message: `Successfully updated ${authorizedIds.length} candidate applications to ${status}.`,
+      updatedCount: authorizedIds.length,
+      data: updated,
+    });
+  } catch (error) {
+    console.error('Bulk update status error:', error);
+    return res.status(500).json({
+      success: false,
+      message: error.message || 'Failed to bulk update application statuses.',
+      error: error.message,
+    });
+  }
+};
+

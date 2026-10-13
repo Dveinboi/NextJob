@@ -20,6 +20,7 @@ import OneClickApplyModal from './components/OneClickApplyModal';
 import ScreenRecruiterDirectory from './components/ScreenRecruiterDirectory';
 import ScreenCandidateSearch from './components/ScreenCandidateSearch';
 import ScreenResumeJobAnalyzer from './components/ScreenResumeJobAnalyzer';
+import ScreenCandidateComparisonStudio from './components/ScreenCandidateComparisonStudio';
 
 import {
   Home,
@@ -41,7 +42,8 @@ import {
   Layers,
   ChevronDown,
   LayoutGrid,
-  ArrowLeft
+  ArrowLeft,
+  Scale
 } from 'lucide-react';
 
 export default function App() {
@@ -56,6 +58,7 @@ export default function App() {
   const [isNotifDrawerOpen, setIsNotifDrawerOpen] = useState(false);
   const [inspectingCandidate, setInspectingCandidate] = useState(null);
   const [topSearch, setTopSearch] = useState('');
+  const [selectedCandidatesForCompare, setSelectedCandidatesForCompare] = useState([]);
 
   const changeView = (nextView) => {
     if (nextView !== currentView) {
@@ -121,7 +124,7 @@ export default function App() {
   // Strict Role Route Guards
   useEffect(() => {
     if (!user || !profile?.onboarding_complete) return;
-    const recruiterViews = ['recruiter-analytics', 'posted-jobs', 'search-candidates', 'job-studio', 'candidate-pipeline', 'profile-settings'];
+    const recruiterViews = ['recruiter-analytics', 'posted-jobs', 'search-candidates', 'candidate-comparison', 'job-studio', 'candidate-pipeline', 'profile-settings'];
     const candidateViews = ['candidate-dashboard', 'explore-jobs', 'recruiters-directory', 'job-detail', 'pipeline', 'resume-analyzer', 'profile-settings'];
 
     const effectiveRole = localStorage.getItem('active_role') || role;
@@ -176,6 +179,7 @@ export default function App() {
     { id: 'recruiter-analytics', label: 'Home', icon: Home },
     { id: 'posted-jobs', label: 'Posted Jobs', icon: Briefcase },
     { id: 'search-candidates', label: 'Find Candidates', icon: Search },
+    { id: 'candidate-comparison', label: 'Comparison Studio', icon: Scale },
     { id: 'candidate-pipeline', label: 'Candidate Pipeline', icon: Users },
     { id: 'job-studio', label: 'Post a Job', icon: Sparkles },
     { id: 'profile-settings', label: 'Company Profile', icon: Building2 }
@@ -490,7 +494,22 @@ export default function App() {
 
           {/* SCREEN 9: Candidate Pipeline Table */}
           {currentView === 'candidate-pipeline' && (
-            <ScreenCandidatePipelineTable onBack={handleGoBack} />
+            <ScreenCandidatePipelineTable
+              onBack={handleGoBack}
+              onNavigateToComparison={(cands) => {
+                setSelectedCandidatesForCompare(cands || []);
+                changeView('candidate-comparison');
+              }}
+            />
+          )}
+
+          {/* SCREEN: Recruiter Candidate Comparison Studio & Bulk Shortlisting Engine */}
+          {currentView === 'candidate-comparison' && (
+            <ScreenCandidateComparisonStudio
+              onBack={handleGoBack}
+              initialSelectedCandidates={selectedCandidatesForCompare}
+              onTriggerToast={triggerToast}
+            />
           )}
 
           {/* SCREEN 11: Profile & Settings (With Mandatory Logo & Website) */}

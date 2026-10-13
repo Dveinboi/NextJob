@@ -14,12 +14,14 @@ import {
   ArrowLeft
 } from 'lucide-react';
 import ScreenResumeInspectorModal from './ScreenResumeInspectorModal';
+import { Columns, Scale, Trophy, Flame } from 'lucide-react';
 
-export default function ScreenCandidatePipelineTable({ onBack }) {
+export default function ScreenCandidatePipelineTable({ onBack, onNavigateToComparison }) {
   const [activeFilter, setActiveFilter] = useState('All');
   const [inspectingCandidate, setInspectingCandidate] = useState(null);
   const [candidates, setCandidates] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [selectedForCompare, setSelectedForCompare] = useState([]);
 
   useEffect(() => {
     loadRecruiterApplicants();
@@ -116,27 +118,46 @@ export default function ScreenCandidatePipelineTable({ onBack }) {
 
   return (
     <div className="space-y-6 text-left">
-      {/* Title & Filter Tabs */}
-      <div className="space-y-3">
-        <div className="flex items-center space-x-3">
-          {onBack && (
+      {/* Title & Actions Bar */}
+      <div className="space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-center space-x-3">
+            {onBack && (
+              <button
+                type="button"
+                onClick={onBack}
+                className="p-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-600 hover:text-blue-600 shadow-xs transition-all cursor-pointer group flex-shrink-0"
+                title="Go Back"
+              >
+                <ArrowLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />
+              </button>
+            )}
+            <div>
+              <h1 className="text-2xl font-black text-slate-900 tracking-tight">
+                Candidate Pipeline
+              </h1>
+              <p className="text-xs text-slate-500 font-medium">
+                Review incoming applicants, inspect parsed resumes, and move profiles through your recruitment funnel
+              </p>
+            </div>
+          </div>
+
+          {/* Quick Comparison Studio & Bulk Shortlisting Launcher Button */}
+          {onNavigateToComparison && (
             <button
               type="button"
-              onClick={onBack}
-              className="p-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-600 hover:text-blue-600 shadow-xs transition-all cursor-pointer group flex-shrink-0"
-              title="Go Back"
+              onClick={() => onNavigateToComparison(selectedForCompare)}
+              className="px-4 py-2.5 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs font-black transition-all cursor-pointer shadow-md shadow-blue-600/20 flex items-center space-x-2 self-start sm:self-auto"
             >
-              <ArrowLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />
+              <Sparkles className="w-4 h-4" />
+              <span>Comparison Studio & Bulk Shortlist</span>
+              {selectedForCompare.length > 0 && (
+                <span className="px-1.5 py-0.5 rounded-full bg-white/20 text-white text-[10px]">
+                  {selectedForCompare.length} Selected
+                </span>
+              )}
             </button>
           )}
-          <div>
-            <h1 className="text-2xl font-black text-slate-900 tracking-tight">
-              Candidate Pipeline
-            </h1>
-            <p className="text-xs text-slate-500 font-medium">
-              Review incoming applicants, inspect parsed resumes, and move profiles through your recruitment funnel
-            </p>
-          </div>
         </div>
 
         {/* Status Filter Tabs */}
@@ -267,6 +288,35 @@ export default function ScreenCandidatePipelineTable({ onBack }) {
                     {/* Actions */}
                     <td className="py-4 px-6 text-right">
                       <div className="flex items-center justify-end space-x-2">
+                        {/* Toggle Compare Button */}
+                        {onNavigateToComparison && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const alreadySelected = selectedForCompare.some((c) => c.id === candidate.id);
+                              if (alreadySelected) {
+                                setSelectedForCompare((prev) => prev.filter((c) => c.id !== candidate.id));
+                              } else {
+                                if (selectedForCompare.length >= 3) {
+                                  alert('You can select up to 3 candidates to compare side-by-side.');
+                                  return;
+                                }
+                                setSelectedForCompare((prev) => [...prev, candidate]);
+                              }
+                            }}
+                            className={`px-2.5 py-1.5 rounded-xl text-xs font-black transition-all cursor-pointer flex items-center space-x-1 ${
+                              selectedForCompare.some((c) => c.id === candidate.id)
+                                ? 'bg-indigo-600 text-white shadow-xs'
+                                : 'bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200'
+                            }`}
+                            title="Compare side-by-side (up to 3)"
+                          >
+                            <span>
+                              {selectedForCompare.some((c) => c.id === candidate.id) ? '✓ In Compare' : '+ Compare'}
+                            </span>
+                          </button>
+                        )}
+
                         {candidate.status !== 'hired' && (
                           <button
                             type="button"
@@ -292,6 +342,37 @@ export default function ScreenCandidatePipelineTable({ onBack }) {
               </tbody>
             </table>
           </div>
+        </div>
+      )}
+
+      {/* Floating Bottom Comparison Tray when 1 or more candidates are tagged for comparison */}
+      {selectedForCompare.length > 0 && onNavigateToComparison && (
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 bg-slate-900 text-white px-6 py-3.5 rounded-2xl shadow-2xl border border-slate-700 flex items-center space-x-4 animate-in slide-in-from-bottom-4">
+          <div className="flex items-center space-x-2">
+            <span className="w-6 h-6 rounded-full bg-blue-500 text-white font-black text-xs flex items-center justify-center">
+              {selectedForCompare.length}
+            </span>
+            <span className="text-xs font-bold text-slate-200">
+              {selectedForCompare.length} of 3 Candidates Ready for Comparison
+            </span>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => onNavigateToComparison(selectedForCompare)}
+            className="px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs font-black transition-all shadow-md flex items-center space-x-1.5 cursor-pointer"
+          >
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>Launch Comparison Studio</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setSelectedForCompare([])}
+            className="text-xs text-slate-400 hover:text-white transition-colors cursor-pointer"
+          >
+            Clear
+          </button>
         </div>
       )}
 

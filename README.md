@@ -143,30 +143,7 @@ In the project root directory (`c:\Job-Portal`):
 npm install
 ```
 
-### 2. Environment Variables Setup
-Both `.env` files are pre-configured with your Supabase credentials:
 
-* **Backend** ([`backend/.env`](file:///c:/Job-Portal/backend/.env)):
-  ```env
-  PORT=5000
-  SUPABASE_URL=https://vtqteubfpwmqtrdmvvix.supabase.co
-  SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI...
-  SUPABASE_SERVICE_ROLE_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI...
-  CLIENT_URL=http://localhost:5173
-  ```
-
-* **Frontend** ([`frontend/.env`](file:///c:/Job-Portal/frontend/.env)):
-  ```env
-  VITE_API_URL=http://localhost:5000/api
-  VITE_SUPABASE_URL=https://vtqteubfpwmqtrdmvvix.supabase.co
-  VITE_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI...
-  ```
-
-### 3. Database Schema Setup
-Run the SQL migration in your Supabase SQL Editor:
-1. Open your [Supabase Dashboard](https://supabase.com/dashboard).
-2. Go to the **SQL Editor** (`>_`).
-3. Copy the contents of [`supabase/schema.sql`](file:///c:/Job-Portal/supabase/schema.sql) and click **Run**.
 
 ### 4. Running the Project
 Start both the Express backend and React frontend concurrently:

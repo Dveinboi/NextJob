@@ -320,30 +320,34 @@ export const updateApplicationStatus = async (req, res) => {
     }
 
     // 2. Record in audit history
-    await supabase.from('application_status_history').insert({
-      application_id: id,
-      old_status: oldStatus,
-      new_status: status,
-      changed_by: recruiter_id,
-      feedback: recruiter_notes || `Status changed from ${oldStatus} to ${status}`,
-      created_at: now,
-    }).catch(() => {});
+    try {
+      await supabase.from('application_status_history').insert({
+        application_id: id,
+        old_status: oldStatus,
+        new_status: status,
+        changed_by: recruiter_id,
+        feedback: recruiter_notes || `Status changed from ${oldStatus} to ${status}`,
+        created_at: now,
+      });
+    } catch (_) {}
 
     // 3. Notify candidate in real-time
-    const isHired = status === 'hired';
-    const notifTitle = isHired ? '🎉 Congratulations: You are HIRED!' : `Application Status: ${status.replace('_', ' ').toUpperCase()}`;
-    const notifMsg = isHired
-      ? `🎉 Congratulations! You have been selected and HIRED for "${application.jobs.title}" at ${application.jobs.company}! ${recruiter_notes ? `Note: "${recruiter_notes}"` : ''}`
-      : `Your application for "${application.jobs.title}" at ${application.jobs.company} was updated to "${status.replace('_', ' ')}"${recruiter_notes ? `: "${recruiter_notes}"` : '.'}`;
+    try {
+      const isHired = status === 'hired';
+      const notifTitle = isHired ? '🎉 Congratulations: You are HIRED!' : `Application Status: ${status.replace('_', ' ').toUpperCase()}`;
+      const notifMsg = isHired
+        ? `🎉 Congratulations! You have been selected and HIRED for "${application.jobs.title}" at ${application.jobs.company}! ${recruiter_notes ? `Note: "${recruiter_notes}"` : ''}`
+        : `Your application for "${application.jobs.title}" at ${application.jobs.company} was updated to "${status.replace('_', ' ')}"${recruiter_notes ? `: "${recruiter_notes}"` : '.'}`;
 
-    await supabase.from('notifications').insert({
-      user_id: application.candidate_id,
-      title: notifTitle,
-      message: notifMsg,
-      type: 'application_status',
-      application_id: id,
-      job_id: application.job_id,
-    }).catch(() => {});
+      await supabase.from('notifications').insert({
+        user_id: application.candidate_id,
+        title: notifTitle,
+        message: notifMsg,
+        type: 'application_status',
+        application_id: id,
+        job_id: application.job_id,
+      });
+    } catch (_) {}
 
     return res.status(200).json({
       success: true,
@@ -470,32 +474,40 @@ export const bulkUpdateApplicationStatus = async (req, res) => {
     if (updateError) throw updateError;
 
     // 2. Audit history entries in bulk
-    const historyRows = authorizedApps.map((app) => ({
-      application_id: app.id,
-      old_status: app.status,
-      new_status: status,
-      changed_by: recruiter_id,
-      feedback: recruiter_notes || `Bulk status update to ${status}`,
-      created_at: now,
-    }));
-    await supabase.from('application_status_history').insert(historyRows).catch(() => {});
+    try {
+      const historyRows = authorizedApps.map((app) => ({
+        application_id: app.id,
+        old_status: app.status,
+        new_status: status,
+        changed_by: recruiter_id,
+        feedback: recruiter_notes || `Bulk status update to ${status}`,
+        created_at: now,
+      }));
+      if (historyRows.length > 0) {
+        await supabase.from('application_status_history').insert(historyRows);
+      }
+    } catch (_) {}
 
     // 3. Dispatch notifications in bulk
-    const isHired = status === 'hired';
-    const notifTitle = isHired
-      ? '🎉 Congratulations: You are HIRED!'
-      : `Application Status: ${status.replace('_', ' ').toUpperCase()}`;
+    try {
+      const isHired = status === 'hired';
+      const notifTitle = isHired
+        ? '🎉 Congratulations: You are HIRED!'
+        : `Application Status: ${status.replace('_', ' ').toUpperCase()}`;
 
-    const notifRows = authorizedApps.map((app) => ({
-      user_id: app.candidate_id,
-      title: notifTitle,
-      message: `Your application for "${app.jobs?.title || 'the role'}" at ${app.jobs?.company || 'the company'} was updated to "${status.replace('_', ' ')}"${recruiter_notes ? `: ${recruiter_notes}` : '.'}`,
-      type: 'application_status',
-      application_id: app.id,
-      job_id: app.job_id,
-      created_at: now,
-    }));
-    await supabase.from('notifications').insert(notifRows).catch(() => {});
+      const notifRows = authorizedApps.map((app) => ({
+        user_id: app.candidate_id,
+        title: notifTitle,
+        message: `Your application for "${app.jobs?.title || 'the role'}" at ${app.jobs?.company || 'the company'} was updated to "${status.replace('_', ' ')}"${recruiter_notes ? `: ${recruiter_notes}` : '.'}`,
+        type: 'application_status',
+        application_id: app.id,
+        job_id: app.job_id,
+        created_at: now,
+      }));
+      if (notifRows.length > 0) {
+        await supabase.from('notifications').insert(notifRows);
+      }
+    } catch (_) {}
 
     return res.status(200).json({
       success: true,

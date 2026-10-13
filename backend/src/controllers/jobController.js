@@ -491,22 +491,26 @@ export const inviteCandidateToApply = async (req, res) => {
     });
 
     // 4. Create in-app notification for the candidate
-    await supabase.from('notifications').insert({
-      user_id: candidate.id,
-      title: `🌟 Invitation to Apply: ${job.title}`,
-      message: `${job.company} invited you to apply for their "${job.title}" opening!${custom_message ? ` Note: "${custom_message}"` : ''}`,
-      type: 'job_invitation',
-      job_id: job.id,
-    }).catch(() => {});
+    try {
+      await supabase.from('notifications').insert({
+        user_id: candidate.id,
+        title: `🌟 Invitation to Apply: ${job.title}`,
+        message: `${job.company} invited you to apply for their "${job.title}" opening!${custom_message ? ` Note: "${custom_message}"` : ''}`,
+        type: 'job_invitation',
+        job_id: job.id,
+      });
+    } catch (_) {}
 
     // 5. Try inserting into job_invitations if table exists
-    await supabase.from('job_invitations').insert({
-      job_id: job.id,
-      candidate_id: candidate.id,
-      recruiter_id,
-      message: custom_message || '',
-      status: 'invited',
-    }).catch(() => {});
+    try {
+      await supabase.from('job_invitations').insert({
+        job_id: job.id,
+        candidate_id: candidate.id,
+        recruiter_id,
+        message: custom_message || '',
+        status: 'invited',
+      });
+    } catch (_) {}
 
     return res.status(200).json({
       success: true,
